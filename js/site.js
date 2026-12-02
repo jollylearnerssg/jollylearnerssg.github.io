@@ -17,7 +17,7 @@ const CONTACT_EMAIL = "jollylearnerssg@gmail.com";
    publishable (anon) key here — see README.md. Both are safe to
    be public. While either is empty, the site runs in "preview":
    feedback is saved only in the visitor's own browser. */
-const SUPABASE_URL = "";
+const SUPABASE_URL = "https://mizqtzsbwfwiqejpcrth.supabase.co";
 const SUPABASE_KEY = "";
 const COMMENTS_MODE = SUPABASE_URL && SUPABASE_KEY ? "live" : "preview";
 

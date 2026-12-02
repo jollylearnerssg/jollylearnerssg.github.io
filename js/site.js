@@ -18,7 +18,7 @@ const CONTACT_EMAIL = "jollylearnerssg@gmail.com";
    be public. While either is empty, the site runs in "preview":
    feedback is saved only in the visitor's own browser. */
 const SUPABASE_URL = "https://mizqtzsbwfwiqejpcrth.supabase.co";
-const SUPABASE_KEY = "";
+const SUPABASE_KEY = "sb_publishable_TmWnBbnppK-vgHm4XUCwmg_QMcfHNyn";
 const COMMENTS_MODE = SUPABASE_URL && SUPABASE_KEY ? "live" : "preview";
 
 const LOGO = `<img class="brand-logo" src="images/logo-main.png" alt="">`;

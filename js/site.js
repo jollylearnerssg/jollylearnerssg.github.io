@@ -180,7 +180,7 @@ function buildComments() {
         <p class="hint">What worked, what didn't, or how you adapted it.</p>
         <textarea id="c-text-${id}" name="text" maxlength="1500" required></textarea>
       </div>
-      <button class="btn" type="submit">Post feedback</button>
+      <button class="btn" type="submit">Send feedback</button>
       <p class="form-msg" role="status" aria-live="polite"></p>
       ${COMMENTS_MODE === "preview" ? '<p class="preview-note">Preview mode: feedback is saved on this device only until the site goes live.</p>' : ""}
     </form>
@@ -210,7 +210,7 @@ function buildComments() {
       form.reset();
       msg.style.color = "";
       msg.textContent = COMMENTS_MODE === "live"
-        ? "Thank you so much for your feedback! 💛 It will appear here once Joyce has read it."
+        ? "Thank you so much for your feedback! 💛 It goes straight to Joyce."
         : "Thank you so much for your feedback! 💛";
       if (COMMENTS_MODE !== "live") renderComments(section, id);
     } catch (err) {
@@ -219,7 +219,7 @@ function buildComments() {
       msg.textContent = "Sorry, your feedback couldn't be sent. Please try again in a moment.";
     } finally {
       button.disabled = false;
-      button.textContent = "Post feedback";
+      button.textContent = "Send feedback";
     }
   });
 

@@ -7,7 +7,7 @@ create table if not exists public.feedback (
   name        text        not null default '',
   helpful     text        not null default '',
   message     text        not null,
-  approved    boolean     not null default false,   -- tick this in the Table Editor to show a comment
+  approved    boolean     not null default false,   -- not used by the website (feedback is private); free to use as a 'read' tick
   created_at  timestamptz not null default now(),
   constraint helpful_choice check (helpful in ('', 'yes', 'some', 'no')),
   constraint name_length    check (char_length(name) <= 60),
@@ -24,12 +24,8 @@ create policy "Visitors can send feedback"
   to anon
   with check (approved = false);
 
--- Visitors can only read feedback you have approved.
+-- Feedback is private: visitors cannot read any of it.
 drop policy if exists "Visitors can read approved feedback" on public.feedback;
-create policy "Visitors can read approved feedback"
-  on public.feedback for select
-  to anon
-  using (approved = true);
+revoke select on public.feedback from anon;
 
 grant insert (page_id, name, helpful, message) on public.feedback to anon;
-grant select (page_id, name, helpful, message, created_at) on public.feedback to anon;

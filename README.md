@@ -49,6 +49,6 @@ Until it is connected, the feedback section runs in **preview**: feedback is sav
    ```
    The "Preview mode" note under the form disappears once both are filled in.
 
-**Approving feedback:** new feedback arrives hidden, so spam never shows on your site. In Supabase open **Table Editor → feedback**, tick `approved` on a row, and it appears on the page. To remove one, delete the row.
+**Reading feedback:** feedback is private and never shown on the site. Read it in Supabase under **Table Editor → feedback**. To remove one, delete the row.
 
 Note: free Supabase projects pause after about a week with no activity. If feedback stops loading, log in and press **Restore project**.

@@ -1,6 +1,6 @@
 # Setting up shared feedback (Supabase)
 
-About 10 minutes, free. When it's done, feedback that visitors send reaches you, and the feedback you approve shows on the page for everyone.
+About 10 minutes, free. When it's done, feedback that visitors send reaches you privately. It is never shown on the website.
 
 You need: an email address (your Jolly Learners Gmail is a good choice) and this folder.
 
@@ -31,7 +31,7 @@ You need the **Project URL** and the **publishable key**. The easiest place to f
 - **Project URL**: looks like `https://abcdefghijkl.supabase.co`. It's under **Data API**.
 - **Publishable key**: starts with `sb_publishable_`. It's under **API Keys**. Older projects call it the **anon public** key; that works too.
 
-**Both of these are safe to share.** They are designed to be public, and the table only lets visitors send feedback and read the feedback you've approved.
+**Both of these are safe to share.** They are designed to be public, and the table only lets visitors send feedback, never read it.
 
 **Never share or paste the *secret* key** (starts with `sb_secret_`) or the **service_role** key. Those give full control of your data.
 
@@ -49,11 +49,11 @@ To check: open any fun pack page. The grey line "Preview mode: feedback is saved
 
 ---
 
-## Approving feedback (each time someone writes)
-New feedback arrives **hidden**, so spam never appears on your site.
+## Reading feedback
+Feedback is private: only you can read it, in Supabase.
 1. Log in to supabase.com → open your project → **Table Editor** → **feedback**.
 2. Each row is one piece of feedback. The `page_id` column tells you which page it came from (e.g. `fun-pack-1`).
-3. To show it on the website: double-click the **approved** cell, change it to **TRUE**, and click **Save**.
+3. The **approved** column isn't used by the website. You can use it as a "read" tick if you like (double-click the cell → **TRUE** → **Save**).
 4. To remove feedback: tick the row's checkbox and click **Delete**.
 
 Supabase doesn't email you when feedback arrives, so check the table now and then, for example once a week.

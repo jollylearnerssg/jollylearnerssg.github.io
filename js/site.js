@@ -66,44 +66,25 @@ function fillEmail() {
 
 /* ---------------- Comments ---------------- */
 
-const HELPFUL = {
-  yes: { label: "Yes, it helped", cls: "badge-yes" },
-  some: { label: "Somewhat", cls: "badge-some" },
-  no: { label: "Not really", cls: "badge-no" },
-};
+/* Feedback is private: it is sent to Joyce and never shown on the page. */
 
-/* Preview store: this browser only */
+/* Preview store: this browser only (used while Supabase is not set up) */
 const localStore = {
-  key: (id) => `jl-comments-${id}`,
-  read(id) {
-    try { return JSON.parse(localStorage.getItem(this.key(id))) || []; }
-    catch { return []; }
-  },
-  async load(id) {
-    return this.read(id).slice().reverse();
-  },
   async add(id, c) {
-    const list = this.read(id);
+    const key = `jl-comments-${id}`;
+    let list = [];
+    try { list = JSON.parse(localStorage.getItem(key)) || []; } catch {}
     list.push({ ...c, date: new Date().toISOString() });
-    localStorage.setItem(this.key(id), JSON.stringify(list));
+    localStorage.setItem(key, JSON.stringify(list));
   },
 };
 
 /* Live store: Supabase table "feedback" (see setup/feedback-table.sql) */
 const supabaseStore = {
-  headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-  base: () => `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/feedback`,
-  async load(id) {
-    const url = `${this.base()}?select=name,helpful,message,created_at&page_id=eq.${encodeURIComponent(id)}&order=created_at.desc&limit=200`;
-    const res = await fetch(url, { headers: this.headers });
-    if (!res.ok) throw new Error(`Load failed (${res.status})`);
-    const rows = await res.json();
-    return rows.map((r) => ({ name: r.name, helpful: r.helpful, text: r.message, date: r.created_at }));
-  },
   async add(id, c) {
-    const res = await fetch(this.base(), {
+    const res = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/feedback`, {
       method: "POST",
-      headers: { ...this.headers, Prefer: "return=minimal" },
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ page_id: id, name: c.name, helpful: c.helpful, message: c.text }),
     });
     if (!res.ok) throw new Error(`Send failed (${res.status})`);
@@ -112,48 +93,6 @@ const supabaseStore = {
 
 const store = COMMENTS_MODE === "live" ? supabaseStore : localStore;
 
-async function renderComments(section, id) {
-  const list = section.querySelector(".comment-list");
-  let items;
-  try {
-    items = await store.load(id);
-  } catch (err) {
-    console.warn(err);
-    list.innerHTML = `<li class="empty-comments">Feedback couldn't be loaded just now. Please try again later.</li>`;
-    return;
-  }
-  list.innerHTML = "";
-  if (!items.length) {
-    list.innerHTML = `<li class="empty-comments">No comments yet. Be the first to share how this resource worked for you!</li>`;
-    return;
-  }
-  items.forEach((c) => {
-    const li = document.createElement("li");
-    li.className = "comment";
-    const h = HELPFUL[c.helpful];
-    const head = document.createElement("div");
-    head.className = "comment-head";
-    const name = document.createElement("span");
-    name.className = "comment-name";
-    name.textContent = c.name || "A fellow educator";
-    head.append(name);
-    if (h) {
-      const b = document.createElement("span");
-      b.className = `comment-badge ${h.cls}`;
-      b.textContent = h.label;
-      head.append(b);
-    }
-    const d = document.createElement("span");
-    d.className = "comment-date";
-    d.textContent = new Date(c.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-    head.append(d);
-    const p = document.createElement("p");
-    p.textContent = c.text;
-    li.append(head, p);
-    list.append(li);
-  });
-}
-
 function buildComments() {
   const section = document.querySelector("[data-comments]");
   if (!section) return;
@@ -161,7 +100,7 @@ function buildComments() {
   section.classList.add("comments");
   section.innerHTML = `
     <h2 id="comments-title">${LOGO} Your feedback</h2>
-    <p class="reading">I would love to hear how this resource worked for you and your learners. Was it helpful, or not quite? Please tell me why, so I can keep improving it.</p>
+    <p class="reading">I would love to hear how this resource worked for you and your learners. Was it helpful, or not quite? Please tell me why, so I can keep improving it. Your feedback is private and is only read by me.</p>
     <form class="comment-form" novalidate>
       <div class="field">
         <label for="c-name-${id}">Your name <span style="font-weight:400">(optional)</span></label>
@@ -183,8 +122,7 @@ function buildComments() {
       <button class="btn" type="submit">Send feedback</button>
       <p class="form-msg" role="status" aria-live="polite"></p>
       ${COMMENTS_MODE === "preview" ? '<p class="preview-note">Preview mode: feedback is saved on this device only until the site goes live.</p>' : ""}
-    </form>
-    <ul class="comment-list" aria-labelledby="comments-title"></ul>`;
+    </form>`;
 
   const form = section.querySelector("form");
   const msg = section.querySelector(".form-msg");
@@ -209,10 +147,7 @@ function buildComments() {
       });
       form.reset();
       msg.style.color = "";
-      msg.textContent = COMMENTS_MODE === "live"
-        ? "Thank you so much for your feedback! 💛 It goes straight to Joyce."
-        : "Thank you so much for your feedback! 💛";
-      if (COMMENTS_MODE !== "live") renderComments(section, id);
+      msg.textContent = "Thank you so much for your feedback! 💛 It goes straight to Joyce.";
     } catch (err) {
       console.warn(err);
       msg.style.color = "var(--coral-deep)";
@@ -223,7 +158,6 @@ function buildComments() {
     }
   });
 
-  renderComments(section, id);
 }
 
 /* Edit mode: only offered when the site is opened through
